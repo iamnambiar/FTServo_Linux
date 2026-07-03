@@ -6,6 +6,7 @@
  */
 
 #include "SCSCL.h"
+#include <vector>
 
 SCSCL::SCSCL()
 {
@@ -42,7 +43,7 @@ int SCSCL::RegWritePos(u8 ID, u16 Position, u16 Time, u16 Speed)
 
 void SCSCL::SyncWritePos(u8 ID[], u8 IDN, u16 Position[], u16 Time[], u16 Speed[])
 {
-    u8 offbuf[6*IDN];
+    std::vector<u8> offbuf(6*IDN);
     for(u8 i = 0; i<IDN; i++){
 		u16 T, V;
 		if(Time){
@@ -55,11 +56,11 @@ void SCSCL::SyncWritePos(u8 ID[], u8 IDN, u16 Position[], u16 Time[], u16 Speed[
 		}else{
 			V = 0;
 		}
-        Host2SCS(offbuf+i*6+0, offbuf+i*6+1, Position[i]);
-        Host2SCS(offbuf+i*6+2, offbuf+i*6+3, T);
-        Host2SCS(offbuf+i*6+4, offbuf+i*6+5, V);
+        Host2SCS(offbuf.data()+i*6+0, offbuf.data()+i*6+1, Position[i]);
+        Host2SCS(offbuf.data()+i*6+2, offbuf.data()+i*6+3, T);
+        Host2SCS(offbuf.data()+i*6+4, offbuf.data()+i*6+5, V);
     }
-    syncWrite(ID, IDN, SCSCL_GOAL_POSITION_L, offbuf, 6);
+    syncWrite(ID, IDN, SCSCL_GOAL_POSITION_L, offbuf.data(), 6);
 }
 
 int SCSCL::EnableTorque(u8 ID, u8 Enable)

@@ -6,6 +6,7 @@
  */
 
 #include "HLSCL.h"
+#include <vector>
 
 HLSCL::HLSCL()
 {
@@ -52,7 +53,7 @@ int HLSCL::RegWritePosEx(u8 ID, s16 Position, u16 Speed, u8 ACC, u16 Torque)
 
 void HLSCL::SyncWritePosEx(u8 ID[], u8 IDN, s16 Position[], u16 Speed[], u8 ACC[], u16 Torque[])
 {
-    u8 offbuf[7*IDN];
+    std::vector<u8> offbuf(7*IDN);
     for(u8 i = 0; i<IDN; i++){
 		if(Position[i]<0){
 			Position[i] = -Position[i];
@@ -63,16 +64,16 @@ void HLSCL::SyncWritePosEx(u8 ID[], u8 IDN, s16 Position[], u16 Speed[], u8 ACC[
 		}else{
 			offbuf[i*7] = 0;
 		}
-        Host2SCS(offbuf+i*7+1, offbuf+i*7+2, Position[i]);
-        Host2SCS(offbuf+i*7+3, offbuf+i*7+4, Torque[i]);
-        Host2SCS(offbuf+i*7+5, offbuf+i*7+6, Speed[i]);
+        Host2SCS(offbuf.data()+i*7+1, offbuf.data()+i*7+2, Position[i]);
+        Host2SCS(offbuf.data()+i*7+3, offbuf.data()+i*7+4, Torque[i]);
+        Host2SCS(offbuf.data()+i*7+5, offbuf.data()+i*7+6, Speed[i]);
     }
-    syncWrite(ID, IDN, HLSCL_ACC, offbuf, 7);
+    syncWrite(ID, IDN, HLSCL_ACC, offbuf.data(), 7);
 }
 
 void HLSCL::SyncWriteSpe(u8 ID[], u8 IDN, s16 Speed[], u8 ACC[], u16 Torque[])
 {
-    u8 offbuf[7*IDN];
+    std::vector<u8> offbuf(7*IDN);
     for(u8 i = 0; i<IDN; i++){
 		if(Speed[i]<0){
 			Speed[i] = -Speed[i];
@@ -83,11 +84,11 @@ void HLSCL::SyncWriteSpe(u8 ID[], u8 IDN, s16 Speed[], u8 ACC[], u16 Torque[])
 		}else{
 			offbuf[i*7] = 0;
 		}
-        Host2SCS(offbuf+i*7+1, offbuf+i*7+2, 0);
-        Host2SCS(offbuf+i*7+3, offbuf+i*7+4, Torque[i]);
-        Host2SCS(offbuf+i*7+5, offbuf+i*7+6, Speed[i]);
+        Host2SCS(offbuf.data()+i*7+1, offbuf.data()+i*7+2, 0);
+        Host2SCS(offbuf.data()+i*7+3, offbuf.data()+i*7+4, Torque[i]);
+        Host2SCS(offbuf.data()+i*7+5, offbuf.data()+i*7+6, Speed[i]);
     }
-    syncWrite(ID, IDN, HLSCL_ACC, offbuf, 7);
+    syncWrite(ID, IDN, HLSCL_ACC, offbuf.data(), 7);
 }
 
 int HLSCL::WheelMode(u8 ID)
